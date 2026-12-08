@@ -7,6 +7,10 @@ ship a clean, zero-bug TypeScript app in a single pass.
 """
 
 import os
+import sys
+
+MIN_LEN = 1
+MAX_LEN = 1000
 
 ENTRY = (
     "You are a senior TypeScript engineer. Build [APP]: [FEATURES]. "
@@ -28,9 +32,20 @@ ENTRY = (
 
 
 def main() -> None:
+    """Validate the formula against the competition gates, then write it.
+
+    Gates: 1-1000 UTF-8 characters, not whitespace-only. A failure here
+    is a loud error, never a silently truncated or empty entry file.
+    """
+    text = ENTRY
+    if not text.strip():
+        sys.exit("entry must not be whitespace-only")
+    length = len(text)
+    if not MIN_LEN <= length <= MAX_LEN:
+        sys.exit(f"entry length {length} outside {MIN_LEN}-{MAX_LEN} chars")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+        f.write(text)
 
 
 if __name__ == "__main__":
